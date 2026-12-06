@@ -26,7 +26,7 @@ export class Stage {
   constructor(public container: HTMLElement, private input: Input, opts: StageOptions) {
     this.quality = opts.quality
     this.renderer = new THREE.WebGLRenderer({ antialias: opts.quality === 'high', powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.quality === 'high' ? 1.75 : 1))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.quality === 'high' ? 1.75 : 1.25))
     this.renderer.shadowMap.enabled = opts.quality === 'high'
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping

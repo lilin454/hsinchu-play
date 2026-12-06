@@ -99,8 +99,10 @@ export class Input {
   }
 
   setVirtual(k: InputKey, on: boolean) {
-    if (on) this.virtual.add(k)
-    else this.virtual.delete(k)
+    if (on) {
+      this.virtual.add(k)
+      this.tap.add(k)
+    } else this.virtual.delete(k)
   }
 
   clear() {

@@ -34,6 +34,10 @@ const P: Record<string, string> = {
   card: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 10h18M7 15h4',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
   info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5v.01',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  stop: 'M7 7h10v10H7z',
+  chev: 'M6 13l6-6 6 6M6 19l6-6 6 6',
+  boost: 'M13 2L4 14h7l-1 8 9-12h-7z',
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',
 }
 

@@ -75,7 +75,7 @@ export type InputKey = 'up' | 'down' | 'left' | 'right' | 'boost' | 'jump' | 'ac
 export interface TouchButton {
   key: InputKey
   label: Tri
-  icon: 'up' | 'down' | 'left' | 'right' | 'boost' | 'jump' | 'action' | 'brake' | 'gas'
+  icon: 'up' | 'down' | 'left' | 'right' | 'boost' | 'jump' | 'action' | 'brake' | 'gas' | 'stop' | 'chev' | 'restart'
   side: 'left' | 'right'
   big?: boolean
 }

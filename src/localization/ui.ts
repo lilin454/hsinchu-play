@@ -113,6 +113,8 @@ export const UI: Record<string, Tri> = {
   'ctl.right': T('右', 'Right', '右'),
   'ctl.jump': T('跳躍', 'Jump', 'ジャンプ'),
   'ctl.boost': T('加速', 'Boost', 'ブースト'),
+  'shell.rotate': T('橫放手機玩更舒服（畫面與按鈕會更大）', 'Turn your phone sideways for a bigger view and easier controls', 'スマホを横向きにすると画面もボタンも大きくなります'),
+  'shell.fullscreen': T('全螢幕', 'Fullscreen', 'フルスクリーン'),
   'ctl.view': T('切換視角', 'Switch view', '視点切替'),
   'ctl.pause': T('暫停', 'Pause', '一時停止'),
   'ctl.gas': T('油門', 'Gas', 'アクセル'),

@@ -13,6 +13,8 @@ import { gameName, type GameMeta } from './registry'
 import { Input } from './common/input'
 import { audio } from './common/audio'
 import { webglAvailable } from './common/engine'
+import { TouchPad } from './TouchPad'
+import { canFullscreen, isTouchDevice, toggleFullscreen, usePortrait } from './device'
 import type { GameCallbacks, GameInstance, GameResult, HudData, QuizData } from './common/types'
 
 type Phase = 'intro' | 'loading' | 'brief' | 'playing' | 'paused' | 'result' | 'error'
@@ -47,7 +49,9 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
   const [noWebgl, setNoWebgl] = useState(false)
   const levelRef = useRef(level)
   levelRef.current = level
-  const touch = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches || /[?&]touch=1/.test(window.location.hash + window.location.search), [])
+  const touch = useMemo(() => isTouchDevice(), [])
+  const portrait = usePortrait()
+  const [fs, setFs] = useState(!!document.fullscreenElement)
   const hintTimer = useRef<number>(0)
   const finished = useRef(false)
   const startedBy = useRef(0)
@@ -242,7 +246,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
 
   return (
     <div className="gp">
-      <div ref={stageRef} className="gp-stage" style={{ visibility: inGame ? 'visible' : 'hidden' }} />
+      <div ref={stageRef} className={`gp-stage ${meta.pointerGame ? "pg" : ""}`} style={{ visibility: inGame ? 'visible' : 'hidden' }} />
 
       {/* ---------------- intro ---------------- */}
       {phase === 'intro' && (
@@ -364,6 +368,11 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
                   <Icon name="user" />
                 </button>
               )}
+              {canFullscreen && (
+                <button className="icon-btn" onClick={() => toggleFullscreen(setFs)} aria-label={t('shell.fullscreen')} title={t('shell.fullscreen')}>
+                  <Icon name={fs ? 'x' : 'expand'} />
+                </button>
+              )}
               <button className="icon-btn" onClick={() => store.setSettings({ sound: !store.settings.sound })} aria-label={t('nav.sound')}>
                 <Icon name={store.settings.sound ? 'vol' : 'mute'} />
               </button>
@@ -373,7 +382,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
             </div>
           </div>
           {hint && playing && (
-            <div className={meta.pointerGame ? 'hint low' : 'hint'} key={hint.id}>
+            <div className={`hint ${meta.pointerGame ? 'low' : ''} ${touch ? 'tch' : ''}`} key={hint.id}>
               {p(hint.t)}
             </div>
           )}
@@ -386,6 +395,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
       )}
 
       {playing && touch && !meta.pointerGame && <TouchPad meta={meta} input={input} />}
+      {playing && touch && portrait && meta.pointerGame && <div className="rotate-strip">{t('shell.rotate')}</div>}
 
       {/* ---------------- overlays ---------------- */}
       {phase === 'loading' && (
@@ -420,6 +430,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
               <b>{t('shell.goal')}</b>
               <p>{p(lvMeta.goal)}</p>
             </div>
+            {touch && portrait && <RotateTip onFullscreen={() => toggleFullscreen(setFs, true)} />}
             <div style={{ marginTop: 14 }}>
               <Controls meta={meta} touch={touch} compact />
             </div>
@@ -606,56 +617,59 @@ function LangMini() {
 
 function Controls({ meta, touch, compact }: { meta: GameMeta; touch: boolean; compact?: boolean }) {
   const { t, p } = useT()
+  const touchRows = touch && !meta.pointerGame
   return (
     <div className={compact ? '' : 'panel'}>
       <h3 style={{ fontSize: compact ? 15 : 18 }}>{t('shell.controls')}</h3>
-      <div className="keys">
-        {meta.keys.map((k, i) => (
-          <div key={i}>
-            <kbd>{k.k}</kbd> {p(k.d)}
-          </div>
-        ))}
-      </div>
-      {touch && !meta.pointerGame && <p style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 8 }}>{t('shell.touchHint')}</p>}
+      {touchRows ? (
+        <div className="keys touch-legend">
+          {meta.touch.map((b, i) => (
+            <div key={i}>
+              <span className="lg">
+                <Icon name={b.icon} size={18} />
+              </span>{' '}
+              {p(b.label)}
+            </div>
+          ))}
+          {meta.hasView && (
+            <div>
+              <span className="lg">
+                <Icon name="user" size={18} />
+              </span>{' '}
+              {t('ctl.view')}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="keys">
+          {meta.keys
+            .filter((k) => !(touch && /^(Space|Esc|V|Shift)$/.test(k.k)))
+            .map((k, i) => (
+              <div key={i}>
+                <kbd>{k.k}</kbd> {p(k.d)}
+              </div>
+            ))}
+        </div>
+      )}
+      {touchRows && <p style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 8 }}>{t('shell.touchHint')}</p>}
     </div>
   )
 }
 
-function TouchPad({ meta, input }: { meta: GameMeta; input: Input }) {
-  const [on, setOn] = useState<Record<string, boolean>>({})
-  const set = (k: string, v: boolean, key: Parameters<Input['setVirtual']>[0]) => {
-    input.setVirtual(key, v)
-    setOn((o) => ({ ...o, [k]: v }))
-  }
-  const { p } = useT()
-  const render = (side: 'left' | 'right') =>
-    meta.touch
-      .filter((b) => b.side === side)
-      .map((b, i) => {
-        const id = `${b.key}-${b.icon}-${i}`
-        return (
-          <button
-            key={id}
-            className={`tbtn ${b.big ? 'big' : ''} ${on[id] ? 'on' : ''}`}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
-              set(id, true, b.key)
-            }}
-            onPointerUp={() => set(id, false, b.key)}
-            onPointerCancel={() => set(id, false, b.key)}
-            onLostPointerCapture={() => set(id, false, b.key)}
-            onContextMenu={(e) => e.preventDefault()}
-            aria-label={p(b.label)}
-          >
-            <Icon name={b.icon} />
-            <span>{p(b.label)}</span>
-          </button>
-        )
-      })
+/** Shown on phones held upright: these games are made for landscape. */
+function RotateTip({ onFullscreen }: { onFullscreen: () => void }) {
+  const { t } = useT()
   return (
-    <div className="touch">
-      <div className="grp left">{render('left')}</div>
-      <div className="grp right">{render('right')}</div>
+    <div className="rotate-tip">
+      <span className="ph" aria-hidden="true" />
+      <div>
+        <b>{t('shell.rotate')}</b>
+        {canFullscreen && (
+          <button className="btn small ghost" onClick={onFullscreen}>
+            {t('shell.fullscreen')}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

@@ -387,6 +387,11 @@ const create: GameFactory = (o: GameOptions): GameInstance => {
   let bowlBonus = 0
   let lastMat: Mat = 'grass'
   let lastHud = 0
+  /** keep ~24 m of world visible across, so portrait phones still see the cannon and the landing zone */
+  const camZ = () => {
+    const a = stage.camera.aspect
+    return a >= 1.2 ? 26 : Math.min(64, (26 * 24) / (20 * Math.max(0.3, a)))
+  }
   let camX = START_X + 6
   let camY = 6
   let hintShown = false
@@ -607,6 +612,7 @@ const create: GameFactory = (o: GameOptions): GameInstance => {
     if (input.rawPressed('1')) ballType = 0
     if (input.rawPressed('2')) ballType = 1
     if (input.rawPressed('3')) ballType = 2
+    if (phase === 'aim' && input.pressed('extra')) ballType = (ballType + 1) % 3
     if (phase === 'aim') {
       ballMat.color.setHex(BALLS[ballType].tint)
       const da = (input.down('up') ? 1 : 0) - (input.down('down') ? 1 : 0)
@@ -743,10 +749,10 @@ const create: GameFactory = (o: GameOptions): GameInstance => {
     // wind sway of the goal flag
     goalPost.children[1].rotation.y = Math.sin(t * 5) * 0.2
     // camera
-    const tx = phase === 'aim' ? START_X + (stage.camera.aspect < 1.3 ? 6 : 12) : S.x + clamp(S.vx * 0.25, -2, 7) + 4
+    const tx = phase === 'aim' ? START_X + (stage.camera.aspect < 1.3 ? 8 : 12) : S.x + clamp(S.vx * 0.25, -2, 7) + 4
     camX = damp(camX, tx, phase === 'aim' ? 3 : 4, dt)
     camY = damp(camY, clamp(S.y * 0.55 + 5, 5.5, 22), 3, dt)
-    stage.camera.position.set(camX, camY, 26)
+    stage.camera.position.set(camX, camY, camZ())
     stage.camera.lookAt(camX, camY - 1.2, 0)
     sunRig.follow(new THREE.Vector3(camX, 0, 0))
     puffs.update(dt)
@@ -759,7 +765,7 @@ const create: GameFactory = (o: GameOptions): GameInstance => {
     hud()
   }
   // idle render before start
-  stage.camera.position.set(camX, camY, 26)
+  stage.camera.position.set(camX, camY, camZ())
   stage.camera.lookAt(camX, camY - 1.2, 0)
   visuals(0.016)
   stage.start()

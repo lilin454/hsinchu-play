@@ -36,12 +36,21 @@ const KEY = 'hsinchu-play-save-v1'
 
 const emptyProgress = (): GameProgress => ({ cleared: [], best: {}, grade: {}, plays: 0 })
 
+/** phones start on the lighter renderer (no shadows / MSAA); players can switch in settings */
+function defaultQuality(): 'high' | 'low' {
+  try {
+    return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+  } catch {
+    return 'high'
+  }
+}
+
 export const defaultSave = (): SaveData => ({
   version: 1,
   lang: 'zh',
   langChosen: false,
   nickname: '',
-  settings: { sound: true, volume: 0.7, quality: 'high', unlockAll: false },
+  settings: { sound: true, volume: 0.7, quality: defaultQuality(), unlockAll: false },
   progress: {
     driving: emptyProgress(),
     bus: emptyProgress(),
