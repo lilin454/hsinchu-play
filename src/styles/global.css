@@ -323,7 +323,8 @@ kbd {
 .tpair.h .half + .half { border-left: 2px solid rgba(255, 255, 255, 0.28); }
 .tpair.v .half + .half { border-top: 2px solid rgba(255, 255, 255, 0.28); }
 .tpair .half.on { background: rgba(255, 203, 79, 0.95); color: var(--ink); }
-.tbtn svg, .tpair svg { flex: none; }
+.tbtn svg, .tpair svg { flex: none; width: calc(var(--tb) * 0.4); height: calc(var(--tb) * 0.4); }
+.tbtn.big svg { width: calc(var(--tb) * 0.55); height: calc(var(--tb) * 0.55); }
 .touch-legend .lg { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--ink); color: #fff; vertical-align: middle; }
 .rotate-tip { display: flex; gap: 14px; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #e8f6fd; border: 2px dashed var(--sky-deep, #2ea4e0); font-weight: 700; font-size: 14px; color: var(--ink); }
 .rotate-tip .ph { flex: none; width: 22px; height: 38px; border: 3px solid var(--ink); border-radius: 6px; animation: rot-ph 2.4s ease-in-out infinite; }
@@ -336,7 +337,9 @@ kbd {
 /* landscape phones: shorter controls, HUD and modals */
 @media (max-height: 520px) {
   .gp-stage.pg { top: 52px; }
-  .touch { --tb: clamp(48px, 13.5vh, 62px); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .touch { --tb: clamp(62px, 20vh, 88px); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .tbtn span, .tpair span { font-size: 13px; }
+  .tbtn.big span { font-size: 15px; }
   .hint.tch { bottom: auto; top: 58px; max-width: min(520px, 46vw); font-size: 12px; padding: 6px 14px; border-radius: 16px; }
   .banner { top: 18%; font-size: clamp(30px, 9vh, 56px); }
   .modal { padding: 16px 20px; border-radius: 22px; }
